@@ -1,0 +1,26 @@
+{
+  "name": "Retrabajos Industriales Automaticos",
+  "short_name": "Retrabajos 7O",
+  "description": "Generador de scripts automáticos 7O + 4S + 4D para Oracle JD Edwards 9.2",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8fafc",
+  "theme_color": "#ff4d00",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "./icon-256.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

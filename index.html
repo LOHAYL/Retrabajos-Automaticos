@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Retrabajos Industriales 7O Automaticos (Lotes DEC)</title>
+  <meta name="theme-color" content="#ff4d00" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Retrabajos 7O" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="256x256" href="icon-256.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Esferas de luz ambiental dinámica y luz reactiva al cursor -->
+  <div class="ambient-field" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--cyan"></div>
+    <div class="ambient-orb ambient-orb--blue"></div>
+    <div class="ambient-orb ambient-orb--mint"></div>
+  </div>
+  <div class="cursor-ambient" id="cursorAmbient" aria-hidden="true"></div>
+
+  <div class="container">
+    <header>
+      <div class="header-main">
+        <span class="sys-tag">
+          <span class="live-dot"></span>
+          7O + 4S + 4D // ORACLE JD EDWARDS 9.2
+        </span>
+        <h1>Retrabajos Industriales Automaticos (Lotes DEC)</h1>
+      </div>
+      <button
+        type="button"
+        id="btnLogoArcor"
+        class="header-logo-btn"
+        aria-label="Mostrar imagen de Arcorito por 5 segundos"
+        title="Tocá para ver Arcorito"
+      >
+        <img
+          id="imgLogoArcor"
+          src="arcor-seeklogo.png"
+          alt="Arcor"
+          class="header-logo"
+        />
+      </button>
+    </header>
+
+    <div class="top-steps-grid">
+      <section class="card reveal-on-scroll is-visible">
+        <h2>1. Seleccionar archivo Excel</h2>
+        <div class="upload-box">
+          <input type="file" id="archivoExcel" class="file-input-hidden" accept=".xlsx,.xls,.csv" />
+          <label for="archivoExcel" class="btn-cargar-excel">
+            <span class="icono-excel">XLS</span>
+            <span>Cargar archivo Excel</span>
+          </label>
+          <span id="nombreArchivoSeleccionado" class="nombre-archivo-badge">Ningún archivo seleccionado (.xlsx / .xls / .csv)</span>
+        </div>
+        <div id="mensajesAlerta" class="alerts"></div>
+        <div id="mensajesValidacionWO" class="alerts"></div>
+      </section>
+
+      <section class="card reveal-on-scroll is-visible">
+        <div class="wo-header-row">
+          <h2>2. WO por ubicación (4S)</h2>
+        </div>
+        <div class="wo-grid" id="contenedorWOLineas">
+          <p class="wo-vacio">Cargá un archivo Excel para mostrar las ubicaciones detectadas y pedir su WO.</p>
+        </div>
+      </section>
+
+      <section class="card reveal-on-scroll is-visible" id="seccionNumeroRemito">
+        <h2>3. Número de Remito (4D)</h2>
+        <div class="remito-box" id="contenedorRemito4D">
+          <label for="inputNumeroRemito">Número de Remito</label>
+          <div class="remito-input-row">
+            <input
+              type="text"
+              id="inputNumeroRemito"
+              placeholder="Ej.: RTO CAL N°0001258"
+              autocomplete="off"
+            />
+          </div>
+          <span id="estadoNumeroRemito" class="remito-estado">Ingresá el Número de Remito para habilitar la copia del script.</span>
+        </div>
+      </section>
+    </div>
+
+    <section class="card reveal-on-scroll">
+      <h2>Ítems consolidados</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nro. Item</th>
+              <th>Descripción</th>
+              <th>Stock Total</th>
+              <th>UM</th>
+              <th>Ubicación</th>
+              <th>Lote</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoTablaConsolidada">
+            <tr>
+              <td colspan="6" style="color: var(--ink-muted); text-align: center;">Cargá un archivo Excel para ver los datos consolidados.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card reveal-on-scroll">
+      <div class="toolbar">
+        <h2>4. Copiar script para la consola del navegador</h2>
+        <div class="toolbar-actions">
+          <button id="btnCopiarWU" class="wu-btn" disabled>Comprobacion de WU</button>
+          <button id="btnCopiarLimpio" disabled>7O Automatico</button>
+          <button id="btnCopiarDebug" class="debug-btn" disabled>7O Automatico (debug)</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>Desarrollado por L. Lohay - Arcor San Juan</footer>
+  </div>
+
+  <div id="modalLotes" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tituloModalLotes">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="tituloModalLotes">Lotes a procesar</h3>
+        <button type="button" id="btnCerrarModalX" class="modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="subtituloModalLotes" class="modal-meta"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Lote</th>
+                <th>Stock</th>
+                <th>UM</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpoTablaLotes"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btnCerrarModalPie" class="secondary">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function initLightTelemetry() {
+      const cursorEl = document.getElementById("cursorAmbient");
+      const cards = document.querySelectorAll(".card");
+
+      // Seguimiento suave del cursor para luz ambiental y spotlight en bordes
+      let rafId = null;
+      let latestX = -500;
+      let latestY = -500;
+
+      function updateSpotlight() {
+        if (cursorEl) {
+          cursorEl.style.setProperty("--cursor-x", `${latestX}px`);
+          cursorEl.style.setProperty("--cursor-y", `${latestY}px`);
+        }
+
+        cards.forEach((card) => {
+          const rect = card.getBoundingClientRect();
+          if (
+            latestX >= rect.left - 80 &&
+            latestX <= rect.right + 80 &&
+            latestY >= rect.top - 80 &&
+            latestY <= rect.bottom + 80
+          ) {
+            const x = latestX - rect.left;
+            const y = latestY - rect.top;
+            card.style.setProperty("--spot-x", `${x}px`);
+            card.style.setProperty("--spot-y", `${y}px`);
+          }
+        });
+
+        rafId = null;
+      }
+
+      window.addEventListener(
+        "pointermove",
+        (e) => {
+          latestX = e.clientX;
+          latestY = e.clientY;
+          if (!rafId) {
+            rafId = window.requestAnimationFrame(updateSpotlight);
+          }
+        },
+        { passive: true }
+      );
+
+      // Revelación progresiva al hacer scroll
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08 }
+        );
+
+        document.querySelectorAll(".reveal-on-scroll:not(.is-visible)").forEach((el) => {
+          observer.observe(el);
+        });
+      }
+    })();
+
+    (function initArcoritoSwap() {
+      const btnLogo = document.getElementById("btnLogoArcor");
+      const imgLogo = document.getElementById("imgLogoArcor");
+      if (!btnLogo || !imgLogo) return;
+
+      const DEFAULT_SRC = "arcor-seeklogo.png";
+      const DEFAULT_ALT = "Arcor";
+      const SWAP_SRC = "arcorito.jpg";
+      const SWAP_ALT = "Arcor - Alimentando Momentos Mágicos";
+      const DURATION_MS = 5000;
+
+      let swapTimer = null;
+
+      function restoreLogo() {
+        window.clearTimeout(swapTimer);
+        swapTimer = null;
+        imgLogo.src = DEFAULT_SRC;
+        imgLogo.alt = DEFAULT_ALT;
+        imgLogo.classList.remove("is-arcorito");
+      }
+
+      btnLogo.addEventListener("click", () => {
+        window.clearTimeout(swapTimer);
+        imgLogo.src = SWAP_SRC;
+        imgLogo.alt = SWAP_ALT;
+        imgLogo.classList.remove("is-arcorito");
+        void imgLogo.offsetWidth;
+        imgLogo.classList.add("is-arcorito");
+
+        swapTimer = window.setTimeout(restoreLogo, DURATION_MS);
+      });
+    })();
+  </script>
+  <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("./sw.js")
+          .then(() => console.log("PWA Service Worker registrado correctamente."))
+          .catch((err) => console.warn("Error al registrar Service Worker:", err));
+      });
+    }
+  </script>
+</body>
+</html>
